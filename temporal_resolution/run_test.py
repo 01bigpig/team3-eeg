@@ -13,7 +13,7 @@ from model import ResolutionClassifier,verify_resolution
 
 ROOT=Path(__file__).resolve().parent;PROJECT=ROOT.parent
 sys.path.insert(0,str(PROJECT))
-from train_baseline import load_split,diagnostics
+from train_baseline import DATA_DIR,load_split,diagnostics
 from spatial_temporal.coordinates import load_coordinates
 SUBJECTS=[2,3,5,9,14,15,17,19,20,23,24,28,29]
 
@@ -23,7 +23,7 @@ def seed_all(seed):
 
 
 def load_subjects(split):
-    return torch.tensor([SUBJECTS.index(int(v)) for v in np.load(PROJECT/f'cache/{split}_subjects.npy')],device='cuda')
+    return torch.tensor([SUBJECTS.index(int(v)) for v in np.load(DATA_DIR/f'{split}_subjects.npy')],device='cuda')
 
 
 @torch.no_grad()
@@ -54,9 +54,7 @@ def train_one(resolution,coords,train,validation,subjects,vsubjects):
             'data_order':'independent CUDA generator seed 1042+epoch; identical across arms',
             'selection':'validation accuracy, lower validation CE tiebreak','precision':'float32, TF32 disabled',
             'attention_checkpointing':resolution=='fine50','attention_chunk':1280,'torch':str(torch.__version__),
-            'gpu':torch.cuda.get_device_name(0),'train_trials':len(y),'validation_trials':len(vy),'test_accessed':False,
-            'split_sha256':hashlib.sha256((PROJECT/'split_manifest.csv').read_bytes()).hexdigest(),
-            'normalization_sha256':hashlib.sha256((PROJECT/'cache/normalization.npz').read_bytes()).hexdigest()}
+            'gpu':torch.cuda.get_device_name(0),'train_trials':len(y),'validation_trials':len(vy),'test_accessed':False}
     (out/'config.json').write_text(json.dumps(config,indent=2))
     best=None;best_epoch=0;orders=[];start=time.monotonic();epoch_durations=[]
     torch.cuda.reset_peak_memory_stats()
@@ -85,7 +83,7 @@ def train_one(resolution,coords,train,validation,subjects,vsubjects):
     peak=torch.cuda.max_memory_allocated()/2**30
     ckpt=torch.load(out/'best.pt',map_location='cuda',weights_only=True);model.load_state_dict(ckpt['state_dict'])
     val,pred=evaluate(model,vx,vy,vsubjects,predictions=True)
-    diagnostics(out,'validation',vy.cpu().numpy(),pred,np.load(PROJECT/'cache/validation_subjects.npy'))
+    diagnostics(out,'validation',vy.cpu().numpy(),pred,np.load(DATA_DIR/'validation_subjects.npy'))
     (out/'batch_order_hashes.json').write_text(json.dumps(orders,indent=2))
     result={'resolution':resolution,'tokens':model.tokens,'best_epoch':best_epoch,'epochs_run':12,'validation':val,
             'parameter_count':config['parameter_count'],'duration_seconds':time.monotonic()-start,

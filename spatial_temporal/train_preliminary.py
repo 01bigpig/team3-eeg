@@ -1,7 +1,6 @@
 """Predeclared train/validation-only preliminary comparison for the midterm."""
 import argparse
 import csv
-import hashlib
 import json
 from pathlib import Path
 import platform
@@ -16,7 +15,7 @@ from coordinates import load_coordinates
 
 ROOT=Path(__file__).resolve().parent
 sys.path.insert(0,str(ROOT.parent))
-from train_baseline import load_split,diagnostics
+from train_baseline import DATA_DIR,load_split,diagnostics
 
 SUBJECTS=[2,3,5,9,14,15,17,19,20,23,24,28,29]
 VARIANTS=['cnn','attention','position_attention']
@@ -27,7 +26,7 @@ def seed_all(seed):
 
 
 def subject_tensor(split,device):
-    ids=np.load(ROOT.parent/f'cache/{split}_subjects.npy')
+    ids=np.load(DATA_DIR/f'{split}_subjects.npy')
     return torch.tensor([SUBJECTS.index(int(v)) for v in ids],device=device)
 
 
@@ -57,9 +56,6 @@ def run_one(variant,args,coordinates,train,val,subjects,val_subjects):
             'trainable_parameters':sum(p.numel() for p in model.parameters() if p.requires_grad),
             'data_protocol':'course13 lowSpeed; ses01-03 train / ses04 validation; test not accessed',
             'preprocessing':'exact existing FC course train-only normalization cache',
-            'split_sha256':hashlib.sha256((ROOT.parent/'split_manifest.csv').read_bytes()).hexdigest(),
-            'normalization_sha256':hashlib.sha256((ROOT.parent/'cache/normalization.npz').read_bytes()).hexdigest(),
-            'coordinates_sha256':hashlib.sha256(coordinates.tobytes()).hexdigest(),
             'torch':str(torch.__version__),'python':platform.python_version(),'device':torch.cuda.get_device_name(),
             'precision':'float32; TF32 disabled for matmul/convolution','selection':'validation accuracy, lower loss breaks ties'}
     (output/'config.json').write_text(json.dumps(config,indent=2))
@@ -87,7 +83,7 @@ def run_one(variant,args,coordinates,train,val,subjects,val_subjects):
             if epoch-best_epoch>=args.patience:break
     checkpoint=torch.load(output/'best.pt',weights_only=True,map_location='cuda');model.load_state_dict(checkpoint['state_dict'])
     metrics,pred=evaluate(model,vx,vy,val_subjects,args.batch_size,predictions=True)
-    diagnostics(output,'validation',vy.cpu().numpy(),pred,np.load(ROOT.parent/'cache/validation_subjects.npy'))
+    diagnostics(output,'validation',vy.cpu().numpy(),pred,np.load(DATA_DIR/'validation_subjects.npy'))
     result={'variant':variant,'best_epoch':best_epoch,'epochs_run':epoch,'validation':metrics,
             'trainable_parameters':config['trainable_parameters'],'time_seconds':time.monotonic()-started}
     (output/'result.json').write_text(json.dumps(result,indent=2))

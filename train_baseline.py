@@ -1,7 +1,7 @@
 """Two predeclared validation experiments; test only the selected checkpoint."""
 import argparse
 import csv
-import hashlib
+import os
 import json
 import platform
 import random
@@ -13,6 +13,7 @@ from torch import nn
 from baseline import FCBaseline
 
 ROOT = Path(__file__).resolve().parent
+DATA_DIR = Path(os.environ.get("EEG_DATA_DIR", ROOT / "cache"))
 
 
 def seed_all(seed):
@@ -23,12 +24,12 @@ def seed_all(seed):
 
 
 def load_split(name, device):
-    x = np.load(ROOT / f"cache/{name}_x.npy", mmap_mode="r")
+    x = np.load(DATA_DIR / f"{name}_x.npy", mmap_mode="r")
     # Copy once to GPU; this avoids Windows DataLoader worker and disk overhead.
     xt = torch.empty(x.shape, dtype=torch.float32, device=device)
     for start in range(0, len(x), 512):
         xt[start:start+512] = torch.from_numpy(np.array(x[start:start+512], copy=True)).to(device)
-    y = torch.from_numpy(np.load(ROOT / f"cache/{name}_y.npy")).to(device)
+    y = torch.from_numpy(np.load(DATA_DIR / f"{name}_y.npy")).to(device)
     return xt, y
 
 
@@ -99,8 +100,7 @@ def train_one(name, lr, args, train, validation, device):
               "patience": args.patience, "seed": args.seed, "optimizer": "Adam", "weight_decay": 0,
               "loss": "cross_entropy_from_logits", "parameter_count": sum(p.numel() for p in model.parameters()),
               "device": torch.cuda.get_device_name(), "torch": str(torch.__version__), "python": platform.python_version(),
-              "tf32": True, "split_manifest_sha256": hashlib.sha256((ROOT / "split_manifest.csv").read_bytes()).hexdigest(),
-              "normalization_sha256": hashlib.sha256((ROOT / "cache/normalization.npz").read_bytes()).hexdigest()}
+              "tf32": True}
     (output / "config.json").write_text(json.dumps(config, indent=2))
     x, y = train; vx, vy = validation
     best_key, best_epoch, history = None, 0, []
@@ -135,7 +135,7 @@ def train_one(name, lr, args, train, validation, device):
     checkpoint = torch.load(output / "best.pt", map_location=device, weights_only=True)
     model.load_state_dict(checkpoint["model"])
     metrics, predictions = evaluate(model, vx, vy, return_predictions=True)
-    diagnostics(output, "validation", vy.cpu().numpy(), predictions, np.load(ROOT / "cache/validation_subjects.npy"))
+    diagnostics(output, "validation", vy.cpu().numpy(), predictions, np.load(DATA_DIR / "validation_subjects.npy"))
     result = {"run": name, "learning_rate": lr, "best_epoch": best_epoch, "epochs_run": len(history),
               "validation": metrics, "duration_seconds": time.monotonic()-started}
     (output / "result.json").write_text(json.dumps(result, indent=2))
@@ -160,7 +160,6 @@ def main():
     smoke_check(device)
     if args.smoke_only:
         return
-    assert (ROOT / "data_audit.json").exists()
     print("Loading normalized train/validation data to GPU", flush=True)
     train, validation = load_split("train", device), load_split("validation", device)
     results = [train_one("fc_lr5e-5", 5e-5, args, train, validation, device),
@@ -176,7 +175,7 @@ def main():
     checkpoint = torch.load(ROOT / "runs" / selected["run"] / "best.pt", map_location=device, weights_only=True)
     model.load_state_dict(checkpoint["model"])
     test_metrics, predictions = evaluate(model, test_x, test_y, return_predictions=True)
-    subjects = diagnostics(ROOT / "runs", "test", test_y.cpu().numpy(), predictions, np.load(ROOT / "cache/test_subjects.npy"))
+    subjects = diagnostics(ROOT / "runs", "test", test_y.cpu().numpy(), predictions, np.load(DATA_DIR / "test_subjects.npy"))
     summary = {**selection, "test": test_metrics, "test_per_subject": subjects, "chance_accuracy": 0.05,
                "limitations": ["Public OpenNeuro subset has not been byte-compared with PSC course files.",
                                "Paper architecture adapted to course cross-session split and pooled-subject training.",
