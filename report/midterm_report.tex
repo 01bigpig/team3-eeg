@@ -1,0 +1,158 @@
+\documentclass{article}
+\PassOptionsToPackage{numbers,sort&compress}{natbib}
+\usepackage[final]{neurips_2019}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{courier}
+\usepackage{amsmath,amsfonts}
+\usepackage{graphicx,booktabs}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\hypersetup{pdftitle={Team 3: EEG Visual Classification - Midterm Report},pdfauthor={Hanlei Wu},pdfsubject={11-685 midterm project progress}}
+% Keep the supplied style file unchanged; replace only the obsolete conference notice.
+\makeatletter
+\renewcommand{\@noticestring}{11-685 Introduction to Deep Learning. Midterm Project Report.}
+\makeatother
+
+\title{Team 3: EEG Visual Classification\\Baselines and Temporal-Spatial Attention}
+\author{Hanlei Wu}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We study whether scalp-recorded electrical brain activity (EEG) can identify viewed object categories. On the course's 13-subject MSS subset, a fully connected (FC) baseline reaches 9.00\% validation and 9.52\% test accuracy with session separation. A separate paper-code replication approximately matches published within-session performance. Our proposed temporal CNN learns electrode identities and uses position-aware attention. Initial variants reach 5.04--5.48\% validation accuracy; a paired 12-epoch pilot preserving more temporal information yields 5.40\% versus 5.00\%. We report per-subject results and confusion matrices for every course configuration. No variant establishes an improvement over FC.
+\end{abstract}
+
+\section{Problem and related work}
+Our classifier predicts 20 object categories from EEG recorded during viewing, without receiving the image. This study can inform non-invasive brain--computer interfaces and research on visual representations. We aim to establish a reproducible baseline and improve session-04 validation accuracy beyond its 9.00\% reference. We hypothesize that predictive information varies across electrodes and time; no electrode subset is assumed sufficient.
+
+MSS~\cite{xue2025mss} supplies the dataset and FC accuracy baseline. EEGNet~\cite{lawhern2018eegnet} motivates temporal/spatial filtering, while NICE~\cite{song2024nice} motivates channel attention and image alignment. Their results do not establish effectiveness on MSS. Meta's MEG decoder~\cite{benchetrit2024meg} retains temporal features before aggregation, motivating our resolution pilot without implying EEG/MEG equivalence. TRIBE v2~\cite{dascoli2026tribe} predicts fMRI from stimuli; it is encoding background, not an EEG decoder used here. CLIP~\cite{radford2021clip} supplies an image--text space for planned caption retrieval.
+
+\section{Data and evaluation protocols}
+\subsection{Course subset}
+We use OpenNeuro MSS (\texttt{ds005589}, snapshot 1.0.3), restricted to low-speed subjects 02, 03, 05, 09, 14, 15, 17, 19, 20, 23, 24, 28, and 29. Five sessions, four runs per session, and 100 trials per run yield 26,000 trials. Each trial has 500 samples from 122 electrodes, approximately 0--500 ms at 1,000 Hz. Released preprocessing includes 0.1--100 Hz bandpass and 50 Hz notch filtering~\cite{xue2025mss}.
+
+Sessions 01--03 provide 15,600 training trials; session 04 provides 5,200 validation trials and session 05 provides 5,200 test trials. This implements the required 3/1/1 session split. Each split is class-balanced. Public arrays have trial $\times$ time $\times$ channel order and JSON labels 0--19. All 520 array/label files match the snapshot hashes; equivalence to PSC files has not been byte-verified.
+
+Each channel--time feature is centered using its training mean, clipped to $\pm500\,\mu\mathrm{V}$, then standardized using statistics of the clipped training data. Validation/test use these fixed statistics. All models share this preprocessing and split. Accuracy measures correct category predictions; we also report subject-level scores and confusions. Uniform guessing yields 5\% expected accuracy for this balanced task.
+
+\subsection{Separate paper-code replication}
+For Table 7 of Xue et al.~\cite{xue2025mss}, we run independently initialized FC models for 100 sessions across 32 subjects: runs 01--03 train (300 trials), run 04 evaluates (100). The author's loader/model/training code (revision \texttt{b8d85cf}) is verified against the dataset-distributed code. We preserve full-batch Adam, learning rate $5\times10^{-5}$, 100 epochs, separately normalized train/evaluation data, and Softmax outputs passed to cross-entropy with one-hot targets. Evaluation precedes each update. The released summary script takes each session's \emph{maximum} evaluation accuracy, not an untouched test estimate. Original seeds are unspecified; we use seed 42 per session. This protocol is separate from the course experiments.
+
+\section{Models and training}
+\subsection{FC baseline}
+We choose the dataset paper's FC architecture as a reproducible reference for assessing explicit temporal/spatial modeling. It maps 61,000 flattened values through a 256-unit linear layer, batch normalization, ReLU, and a shared 20-class linear head. Flattening preserves values and order but provides no explicit temporal or geometric structure. Course adaptations use logits-based cross-entropy and train-only normalization.
+
+\subsection{Proposed temporal-spatial model}
+Curry headers provide electrode labels and xyz coordinates. Removing six zero-position placeholders from 128 EEG channels, plus auxiliary channels, leaves 122. All 259 available course-run headers agree in retained labels, order, and coordinates. The missing subject-03/session-03/run-01 header uses the matching same-session template. These are shared cap coordinates, not individual head measurements or cortical source locations.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/model.pdf}
+\caption{Candidate encoder. All variants retain electrode identity and subject-specific heads; coordinates and distance bias are enabled only in position-aware variants.}
+\label{fig:model}
+\end{figure}
+
+Three shared convolutions process each electrode along time (kernels 25/15/5, strides 5/5/2, batch normalization and GELU). Each electrode yields ten 32-dimensional tokens, spaced 50 ms apart with overlapping 195 ms receptive fields. A separate learned identity vector distinguishes each electrode. The full model adds an MLP encoding of centered, isotropically scaled coordinates. Four-head self-attention operates across electrodes at each time token, with logits
+\begin{equation}
+ a_{ij}=\frac{q_i^{\mathsf T}k_j}{\sqrt{8}}-\operatorname{softplus}(\gamma)\lVert p_i-p_j\rVert_2^2,
+\end{equation}
+where $p_i$ is electrode $i$'s normalized coordinate. The distance term imposes soft locality without selecting particular visual-region electrodes. Learned channel-pooling weights vary with the input and time token. Temporal embeddings, a temporal convolution, and weighted time pooling produce a 32-dimensional vector for one of 13 subject-specific 20-class heads. Only heads represented in the batch receive gradients. Attention/pooling weights are not evidence of anatomical importance.
+
+We compare temporal CNN alone (CNN), CNN with channel attention (ATT), and attention with coordinates plus distance bias (POS). The spatial mechanisms are tested jointly, not component-wise. These are candidate models that may be revised using validation evidence.
+
+\subsection{Training and temporal-resolution pilot}
+All course models use 20-class cross-entropy on logits, seed 42, and PyTorch 2.11.0/CUDA 12.8 on an RTX 5080 Laptop GPU. FC-A/B differ only in learning rate (Table~\ref{tab:runs}): Adam, batch 256, maximum 100 epochs, patience 15. Checkpoint/configuration selection maximizes validation accuracy, breaking ties with lower loss. Only selected FC-B receives a course test evaluation.
+
+CNN/ATT/POS use AdamW at $5\times10^{-4}$, weight decay $10^{-3}$, batch 128, maximum 30 epochs, patience 8, gradient clipping 1.0, output dropout 0.25, and attention dropout 0.1. CNN runs use float32; FC enables TF32. Differences in capacity, heads, optimization and budgets prevent interpreting FC comparisons as isolated attention ablations.
+
+The paired pilot uses position attention with 10 tokens (T10) or 50 tokens (T50), exactly 12 epochs without early stopping, and the same AdamW settings. Initial weights and minibatch orders match. Strides change to 5/1/2 with compensating dilations, preserving 195 ms CNN and 295 ms later temporal receptive fields. T50 interpolates the same ten time-position anchors. Its 10 ms token stride retains more temporal samples. Independent data-order randomization makes T10 a new control, distinct from POS; dropout realizations differ with tensor shapes.
+
+\section{Results and diagnostics}
+\subsection{Replication and course comparisons}
+Paper-code replication averages 10.92\%, versus the published Table 7 mean of 10.81\%; 20/100 scores match, with mean absolute difference 1.69 percentage points. The last evaluation averages 7.78\%, illustrating maximum-over-epochs selection. This is approximate aggregate agreement, not exact reproduction or a course-test comparison.
+
+\begin{table}[!htbp]
+\caption{Course configurations. Epochs = selected/total, one-based. All scores are percentages; test is evaluated only for validation-selected FC-B. T10/T50 form a separate paired pilot.}
+\label{tab:runs}
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\input{tables/results.tex}
+\end{table}
+
+FC-B predicts 495/5,200 test trials correctly. Its 0.15-point validation advantage over FC-A is not a robust superiority claim with one seed. Proposed variants remain near chance (Table~\ref{tab:runs}). T50 obtains 281/5,200 correct versus T10's 260 (+0.40 points), at median epoch costs of 17.5 versus 4.3 seconds. T50 training loss declines from 3.1166 to 3.0068, while validation loss reaches 3.0035 at epoch 6 and rises to 3.0075 at epoch 12. This short pilot neither establishes a stable benefit nor the eventual performance limit.
+
+\begin{table}[!htbp]
+\caption{Accuracy (\%) by subject for every course configuration, using saved selected-checkpoint predictions. Each subject contributes 400 trials per split; overall scores equal subject means. Validation and test are separated; no additional test evaluations were run.}
+\label{tab:subjects}
+\centering\small
+\setlength{\tabcolsep}{4.5pt}
+\input{tables/per_subject.tex}
+\end{table}
+
+\subsection{Subject variability and error patterns}
+Table~\ref{tab:subjects} reports all configurations on validation and selected FC-B on test. FC-B validation ranges from 6.25\% to 14.25\%; T50 ranges from 3.50\% to 6.75\%. Test FC-B ranges from 6.00\% to 15.25\%. These comparisons concern new sessions of known subjects, not unseen subjects.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\linewidth]{figures/all_diagnostics.pdf}
+\caption{(a--g) Validation confusion matrices; (h) existing FC-B test matrix. Rows: true class IDs; columns: predicted IDs; 260 trials/row. All use one unclipped color scale. (i) FC-B online training and post-epoch validation accuracy; vertical/horizontal lines mark epoch 13/5\% chance.}
+\label{fig:diagnostics}
+\end{figure}
+
+Figure~\ref{fig:diagnostics} shows weak class discrimination and uneven prediction frequencies. The largest off-diagonal validation cells (true $\to$ predicted, count/260) are FC-A: $13\to11$, 37; FC-B: $5\to6$, 33; CNN: $10\to16$, 28; ATT: $14\to7$, 36; POS: $16\to8$, 36; T10: $16\to18$, 36; and T50: $2\to9$, 41.
+
+T50 predicts class 9 for 641/5,200 trials despite 260 true examples, but every model predicts all 20 classes. Thus near-chance performance is not simply a single-class collapse. The largest FC-B test error is $11\to7$ (38/260).
+
+FC-B also overfits: online training accuracy rises from 35.98\% at epoch 13 to 61.96\% at epoch 28 while validation falls from 9.00\% to 8.19\%. Finite-gradient/head-routing checks, joint channel/coordinate permutation checks, and a 64-sample memorization check validate implementation properties, not generalization.
+
+\section{Limitations and next steps}
+Single seeds and short CNN budgets limit conclusions. Pooling, capacity, and subject-head optimization are possible failure causes, not established explanations. Template coordinates, one inferred mapping, and unverified PSC equivalence add uncertainty. We use public recordings and collect no new participant data. Our next steps are:
+\begin{enumerate}
+\item \textbf{Reassess the encoder.} Extend matched training and test a spatial readout preserving signed electrode features. Revise the candidate if validation remains weak; repeat promising settings across seeds and complete the Kaggle submission.
+\item \textbf{Separate spatial mechanisms.} Ablate coordinate encoding and distance bias individually. For a predictive model, compare train-derived channel rankings against matched-size random masking on validation.
+\item \textbf{Extend to retrieval.} Complete image/caption correspondence, establish CLIP image-to-caption retrieval, then train EEG projections. Compare frozen, partially unfrozen, and LoRA/adapter settings using the required retrieval and semantic metrics.
+\end{enumerate}
+Retrieval and comprehensive ablations remain future work. Configurations, split manifests, checkpoints, predictions and logs are saved separately by protocol.
+
+\section*{Contributions and code}
+\textbf{Team 3 --- Hanlei Wu (sole member):} data preparation and verification, baseline/proposed-model experiments, analysis, and report preparation. Paper-code replication uses the credited author implementation.
+
+\textbf{GitHub repository:}\quad\url{https://github.com/01bigpig/team3-eeg-midterm}
+
+\begin{thebibliography}{6}
+\small
+\bibitem{xue2025mss}
+S. Xue, B. Jin, J. Jiang, L. Guo, J. Zhou, C. Wang, and J. Liu.
+A multi-subject and multi-session EEG dataset for modelling human visual object recognition.
+\emph{Scientific Data}, 12:663, 2025. \url{https://doi.org/10.1038/s41597-025-04843-x}.
+
+\bibitem{lawhern2018eegnet}
+V. J. Lawhern, A. J. Solon, N. R. Waytowich, S. M. Gordon, C. P. Hung, and B. J. Lance.
+EEGNet: a compact convolutional neural network for EEG-based brain-computer interfaces.
+\emph{Journal of Neural Engineering}, 15(5):056013, 2018.
+
+\bibitem{song2024nice}
+Y. Song, B. Liu, X. Li, N. Shi, Y. Wang, and X. Gao.
+Decoding natural images from EEG for object recognition.
+In \emph{International Conference on Learning Representations}, 2024.
+
+\bibitem{radford2021clip}
+A. Radford et al.
+Learning transferable visual models from natural language supervision.
+In \emph{Proceedings of the 38th International Conference on Machine Learning},
+PMLR 139:8748--8763, 2021.
+
+\bibitem{benchetrit2024meg}
+Y. Benchetrit, H. Banville, and J.-R. King.
+Brain decoding: toward real-time reconstruction of visual perception.
+In \emph{International Conference on Learning Representations}, 2024.
+
+\bibitem{dascoli2026tribe}
+S. d'Ascoli et al.
+A foundation model of vision, audition, and language for in-silico neuroscience.
+\emph{arXiv:2605.04326}, 2026.
+\end{thebibliography}
+\end{document}

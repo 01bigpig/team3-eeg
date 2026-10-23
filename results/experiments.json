@@ -1,0 +1,324 @@
+{
+  "FC-A": {
+    "config": {
+      "architecture": "FC(61000,256)-BatchNorm-ReLU-FC(256,20)",
+      "head": "shared across subjects",
+      "learning_rate": 5e-05,
+      "batch_size": 256,
+      "max_epochs": 100,
+      "patience": 15,
+      "seed": 42,
+      "optimizer": "Adam",
+      "weight_decay": 0,
+      "loss": "cross_entropy_from_logits",
+      "parameter_count": 15621908,
+      "device": "NVIDIA GeForce RTX 5080 Laptop GPU",
+      "torch": "2.11.0+cu128",
+      "python": "3.12.13",
+      "tf32": true,
+      "split_manifest_sha256": "e26297b9d3edf42245fccbfdd2b7c9b9e2c0b362a7398b2b138996d74b8384f2",
+      "normalization_sha256": "146251a257f162dd3f7592339f1652699dda945553b470bb4b2be1cae57c6a5e"
+    },
+    "result": {
+      "run": "fc_lr5e-5",
+      "learning_rate": 5e-05,
+      "best_epoch": 17,
+      "epochs_run": 32,
+      "validation": {
+        "loss": 3.498417807358962,
+        "accuracy": 0.08846153846153847,
+        "correct": 460,
+        "n": 5200
+      },
+      "duration_seconds": 13.546999999998661
+    }
+  },
+  "FC-B": {
+    "config": {
+      "architecture": "FC(61000,256)-BatchNorm-ReLU-FC(256,20)",
+      "head": "shared across subjects",
+      "learning_rate": 0.0001,
+      "batch_size": 256,
+      "max_epochs": 100,
+      "patience": 15,
+      "seed": 42,
+      "optimizer": "Adam",
+      "weight_decay": 0,
+      "loss": "cross_entropy_from_logits",
+      "parameter_count": 15621908,
+      "device": "NVIDIA GeForce RTX 5080 Laptop GPU",
+      "torch": "2.11.0+cu128",
+      "python": "3.12.13",
+      "tf32": true,
+      "split_manifest_sha256": "e26297b9d3edf42245fccbfdd2b7c9b9e2c0b362a7398b2b138996d74b8384f2",
+      "normalization_sha256": "146251a257f162dd3f7592339f1652699dda945553b470bb4b2be1cae57c6a5e"
+    },
+    "result": {
+      "run": "fc_lr1e-4",
+      "learning_rate": 0.0001,
+      "best_epoch": 13,
+      "epochs_run": 28,
+      "validation": {
+        "loss": 3.504102078951322,
+        "accuracy": 0.09,
+        "correct": 468,
+        "n": 5200
+      },
+      "duration_seconds": 5.922000000002299
+    },
+    "test": {
+      "loss": 3.2356951640202447,
+      "accuracy": 0.09519230769230769,
+      "correct": 495,
+      "n": 5200
+    }
+  },
+  "CNN": {
+    "config": {
+      "variant": "cnn",
+      "seed": 42,
+      "learning_rate": 0.0005,
+      "optimizer": "AdamW",
+      "weight_decay": 0.001,
+      "batch_size": 128,
+      "max_epochs": 30,
+      "patience": 8,
+      "dropout": 0.25,
+      "dim": 32,
+      "temporal_tokens": 10,
+      "temporal_stride_ms": 50,
+      "temporal_receptive_field_ms": 195,
+      "heads": 4,
+      "subject_specific_classifiers": 13,
+      "total_parameters": 30687,
+      "trainable_parameters": 20958,
+      "data_protocol": "course13 lowSpeed; ses01-03 train / ses04 validation; test not accessed",
+      "preprocessing": "exact existing FC course train-only normalization cache",
+      "split_sha256": "e26297b9d3edf42245fccbfdd2b7c9b9e2c0b362a7398b2b138996d74b8384f2",
+      "normalization_sha256": "146251a257f162dd3f7592339f1652699dda945553b470bb4b2be1cae57c6a5e",
+      "coordinates_sha256": "72536cc3ad623ce58454d674e21f56e8a88d4b16146e7617cd67a52fe523c7db",
+      "torch": "2.11.0+cu128",
+      "python": "3.12.13",
+      "device": "NVIDIA GeForce RTX 5080 Laptop GPU",
+      "precision": "float32; TF32 disabled for matmul/convolution",
+      "selection": "validation accuracy, lower loss breaks ties"
+    },
+    "result": {
+      "variant": "cnn",
+      "best_epoch": 8,
+      "epochs_run": 16,
+      "validation": {
+        "loss": 3.0151176775418795,
+        "accuracy": 0.05480769230769231,
+        "correct": 285,
+        "n": 5200
+      },
+      "trainable_parameters": 20958,
+      "time_seconds": 42.21899999999732
+    }
+  },
+  "ATT": {
+    "config": {
+      "variant": "attention",
+      "seed": 42,
+      "learning_rate": 0.0005,
+      "optimizer": "AdamW",
+      "weight_decay": 0.001,
+      "batch_size": 128,
+      "max_epochs": 30,
+      "patience": 8,
+      "dropout": 0.25,
+      "dim": 32,
+      "temporal_tokens": 10,
+      "temporal_stride_ms": 50,
+      "temporal_receptive_field_ms": 195,
+      "heads": 4,
+      "subject_specific_classifiers": 13,
+      "total_parameters": 30687,
+      "trainable_parameters": 29502,
+      "data_protocol": "course13 lowSpeed; ses01-03 train / ses04 validation; test not accessed",
+      "preprocessing": "exact existing FC course train-only normalization cache",
+      "split_sha256": "e26297b9d3edf42245fccbfdd2b7c9b9e2c0b362a7398b2b138996d74b8384f2",
+      "normalization_sha256": "146251a257f162dd3f7592339f1652699dda945553b470bb4b2be1cae57c6a5e",
+      "coordinates_sha256": "72536cc3ad623ce58454d674e21f56e8a88d4b16146e7617cd67a52fe523c7db",
+      "torch": "2.11.0+cu128",
+      "python": "3.12.13",
+      "device": "NVIDIA GeForce RTX 5080 Laptop GPU",
+      "precision": "float32; TF32 disabled for matmul/convolution",
+      "selection": "validation accuracy, lower loss breaks ties"
+    },
+    "result": {
+      "variant": "attention",
+      "best_epoch": 3,
+      "epochs_run": 11,
+      "validation": {
+        "loss": 3.0080198962871845,
+        "accuracy": 0.05173076923076923,
+        "correct": 269,
+        "n": 5200
+      },
+      "trainable_parameters": 29502,
+      "time_seconds": 42.03200000000288
+    }
+  },
+  "POS": {
+    "config": {
+      "variant": "position_attention",
+      "seed": 42,
+      "learning_rate": 0.0005,
+      "optimizer": "AdamW",
+      "weight_decay": 0.001,
+      "batch_size": 128,
+      "max_epochs": 30,
+      "patience": 8,
+      "dropout": 0.25,
+      "dim": 32,
+      "temporal_tokens": 10,
+      "temporal_stride_ms": 50,
+      "temporal_receptive_field_ms": 195,
+      "heads": 4,
+      "subject_specific_classifiers": 13,
+      "total_parameters": 30687,
+      "trainable_parameters": 30687,
+      "data_protocol": "course13 lowSpeed; ses01-03 train / ses04 validation; test not accessed",
+      "preprocessing": "exact existing FC course train-only normalization cache",
+      "split_sha256": "e26297b9d3edf42245fccbfdd2b7c9b9e2c0b362a7398b2b138996d74b8384f2",
+      "normalization_sha256": "146251a257f162dd3f7592339f1652699dda945553b470bb4b2be1cae57c6a5e",
+      "coordinates_sha256": "72536cc3ad623ce58454d674e21f56e8a88d4b16146e7617cd67a52fe523c7db",
+      "torch": "2.11.0+cu128",
+      "python": "3.12.13",
+      "device": "NVIDIA GeForce RTX 5080 Laptop GPU",
+      "precision": "float32; TF32 disabled for matmul/convolution",
+      "selection": "validation accuracy, lower loss breaks ties"
+    },
+    "result": {
+      "variant": "position_attention",
+      "best_epoch": 3,
+      "epochs_run": 11,
+      "validation": {
+        "loss": 3.007762128389799,
+        "accuracy": 0.05038461538461538,
+        "correct": 262,
+        "n": 5200
+      },
+      "trainable_parameters": 30687,
+      "time_seconds": 44.875
+    }
+  },
+  "T10": {
+    "config": {
+      "resolution": "coarse10",
+      "temporal_tokens": 10,
+      "token_stride_ms": 50,
+      "convolution_strides": [
+        5,
+        5,
+        2
+      ],
+      "convolution_dilations": [
+        1,
+        1,
+        1
+      ],
+      "post_pool_temporal_conv_dilation": 1,
+      "cnn_receptive_field_ms": 195,
+      "post_pool_time_conv_receptive_field_ms": 295,
+      "time_position_parameters": "same 10 anchors; fine model interpolates by physical time, clamps after 450 ms",
+      "parameter_count": 30687,
+      "seed": 42,
+      "epochs": 12,
+      "early_stopping": false,
+      "optimizer": "AdamW",
+      "learning_rate": 0.0005,
+      "weight_decay": 0.001,
+      "batch_size": 128,
+      "clip_grad_norm": 1.0,
+      "data_order": "independent CUDA generator seed 1042+epoch; identical across arms",
+      "selection": "validation accuracy, lower validation CE tiebreak",
+      "precision": "float32, TF32 disabled",
+      "attention_checkpointing": false,
+      "attention_chunk": 1280,
+      "torch": "2.11.0+cu128",
+      "gpu": "NVIDIA GeForce RTX 5080 Laptop GPU",
+      "train_trials": 15600,
+      "validation_trials": 5200,
+      "test_accessed": false,
+      "split_sha256": "e26297b9d3edf42245fccbfdd2b7c9b9e2c0b362a7398b2b138996d74b8384f2",
+      "normalization_sha256": "146251a257f162dd3f7592339f1652699dda945553b470bb4b2be1cae57c6a5e"
+    },
+    "result": {
+      "resolution": "coarse10",
+      "tokens": 10,
+      "best_epoch": 4,
+      "epochs_run": 12,
+      "validation": {
+        "loss": 3.006794650738056,
+        "accuracy": 0.05,
+        "correct": 260,
+        "n": 5200
+      },
+      "parameter_count": 30687,
+      "duration_seconds": 57.3279999999977,
+      "median_epoch_seconds_excluding_first": 4.264999999999418,
+      "peak_torch_allocated_gib_including_data": 5.68452262878418
+    }
+  },
+  "T50": {
+    "config": {
+      "resolution": "fine50",
+      "temporal_tokens": 50,
+      "token_stride_ms": 10,
+      "convolution_strides": [
+        5,
+        1,
+        2
+      ],
+      "convolution_dilations": [
+        1,
+        1,
+        5
+      ],
+      "post_pool_temporal_conv_dilation": 5,
+      "cnn_receptive_field_ms": 195,
+      "post_pool_time_conv_receptive_field_ms": 295,
+      "time_position_parameters": "same 10 anchors; fine model interpolates by physical time, clamps after 450 ms",
+      "parameter_count": 30687,
+      "seed": 42,
+      "epochs": 12,
+      "early_stopping": false,
+      "optimizer": "AdamW",
+      "learning_rate": 0.0005,
+      "weight_decay": 0.001,
+      "batch_size": 128,
+      "clip_grad_norm": 1.0,
+      "data_order": "independent CUDA generator seed 1042+epoch; identical across arms",
+      "selection": "validation accuracy, lower validation CE tiebreak",
+      "precision": "float32, TF32 disabled",
+      "attention_checkpointing": true,
+      "attention_chunk": 1280,
+      "torch": "2.11.0+cu128",
+      "gpu": "NVIDIA GeForce RTX 5080 Laptop GPU",
+      "train_trials": 15600,
+      "validation_trials": 5200,
+      "test_accessed": false,
+      "split_sha256": "e26297b9d3edf42245fccbfdd2b7c9b9e2c0b362a7398b2b138996d74b8384f2",
+      "normalization_sha256": "146251a257f162dd3f7592339f1652699dda945553b470bb4b2be1cae57c6a5e"
+    },
+    "result": {
+      "resolution": "fine50",
+      "tokens": 50,
+      "best_epoch": 8,
+      "epochs_run": 12,
+      "validation": {
+        "loss": 3.006194953918457,
+        "accuracy": 0.054038461538461535,
+        "correct": 281,
+        "n": 5200
+      },
+      "parameter_count": 30687,
+      "duration_seconds": 210.5779999999977,
+      "median_epoch_seconds_excluding_first": 17.46900000000096,
+      "peak_torch_allocated_gib_including_data": 6.27566385269165
+    }
+  }
+}

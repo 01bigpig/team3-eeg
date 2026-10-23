@@ -1,0 +1,35 @@
+# Raw data, normalized cache and all generated training outputs.
+/data/
+/cache/
+**/runs/
+/split_manifest.csv
+/data_audit.json
+**/model_checks.json
+*.pt
+*.pth
+*.ckpt
+*.npy
+*.npz
+*.part
+
+# Environments, credentials and temporary files.
+.venv/
+venv/
+.env
+.env.*
+*.pem
+*.key
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
+
+# LaTeX build intermediates. Keep the submitted PDF and vector figures.
+report/build/
+*.aux
+*.log
+*.out
+*.synctex.gz
+*.fls
+*.fdb_latexmk

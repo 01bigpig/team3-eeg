@@ -1,0 +1,34 @@
+{
+  "snapshot": "1.0.3",
+  "headers_verified": 259,
+  "course_runs": 260,
+  "raw_eeg_channels": 128,
+  "dropped_eeg_labels": [
+    "10",
+    "11",
+    "110",
+    "111",
+    "84",
+    "85"
+  ],
+  "auxiliary_channels_dropped_by_author": [
+    "VEO",
+    "HEO",
+    "EKG",
+    "EMG",
+    "Trigger"
+  ],
+  "remaining_channels": 122,
+  "units": "mm, Curry header coordinate convention",
+  "normalization_center_mm": [
+    0.008196720853447914,
+    2.208289384841919,
+    84.3880844116211
+  ],
+  "normalization_scale_mm": 93.09529876708984,
+  "missing_headers": [
+    "sub-03/ses-03/sub-03_ses-03_task-lowSpeed_run-01_eeg.cdt.dpa"
+  ],
+  "missing_header_policy": "sub-03/ses-03/run-01 inherits identical same-session/global cap template; preprocessed file exists, original raw header absent. This one mapping is inferred, not directly verified.",
+  "position_interpretation": "Identical coordinates in 259 recordings indicate a shared cap layout. No evidence of participant-specific digitized locations. Do not label as cortical source locations."
+}
