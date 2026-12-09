@@ -1,53 +1,17 @@
-# Team 3 — EEG classification and description retrieval
+# Team 3 · EEG classification and description retrieval
 
-Hanlei Wu · 11-685 guided project.
+[Training notebook](final_project.ipynb) · Hanlei Wu, 11-685.
+The notebook contains the training loops used for the report, reconstructed from the original Python runs. The modules supply the FC, CNN and linear models, retrieval, conditional diffusion and evaluation. GitHub's code view can open the notebook directly.
 
-## Final report experiments
+### Run
 
-Open [final_project.ipynb](final_project.ipynb) from the root of a fresh checkout with a CUDA-enabled Python 3.12 kernel. Install the GPU build of PyTorch 2.11 for your hardware, then run `python -m pip install -r requirements-final.txt` in that environment. Use the notebook cells in order. The training loops for the course FC, multiscale CNN, linear decoder, EEG-to-text models and diffusion experiments run in the notebook. Its final cell independently displays the original archived metrics.
+Use Python 3.12 and the CUDA-enabled PyTorch 2.11 build for your GPU, install the remaining packages with `python -m pip install -r requirements.txt`, and start Jupyter in this folder. Use a fresh checkout for independent runs. Epochs, seeds, device choices, checkpoints and validation criteria are set in the training cells. The complete pipeline uses both CPU and CUDA. Run the course cells in order; paper replication has its own input requirements.
 
-The notebook was assembled from the modules used for the reported experiments. It gives the paper reproduction its own section and credits the authors' implementation. The course split, preprocessing, paired seeds, checkpoint rules and test selection follow the original runs. Use the repository-local `cache/` for the complete final pipeline. Reproducing from a clean checkout downloads the EEG subset, image/text assets and pretrained weights. Generated arrays, weights and report PDFs stay outside git.
+### Prepared inputs
 
-## Midterm classification experiments
+- **Classification and diffusion**: supply `cache/{train,validation,test}_{x,y,subjects}.npy`. Arrays are float32 EEG `[N,61000]` (time then electrode), int64 object labels 0–19, and original integer participant IDs. For participants 02,03,05,09,14,15,17,19,20,23,24,28,29, stack the low-speed 1000 Hz trials in participant/session/run/trial order. Split sessions 1–3 / 4 / 5. At each time/channel fit the training mean, subtract it, clip to ±500 µV, then standardize using the clipped training mean and standard deviation (minimum 1e−6). Use these training statistics on all splits.
+- **Retrieval**: supply the release's `captions.txt` and images in `final_tasks/course_assets/` (images under `images/`), and a `final_tasks/trial_images.csv` in matching array order with columns `split,subject,label,category,image_name`. Use the per-run image CSV in the release to join trial index to stimulus filename. Subject IDs in this CSV have the form `sub-02`; filenames use the course image stems (strip the stimulus suffix `_resized`). Candidate descriptions use the `abstracted` field. The model verifies trial labels and subject order.
+- **Pretrained weights**: supply Hugging Face [CLIP ViT-B/32](https://huggingface.co/openai/clip-vit-base-patch32/tree/3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268) and [RoBERTa-base](https://huggingface.co/FacebookAI/roberta-base/tree/e2da8e2f811d1448a5b465c236feacd80ffbac7b) snapshots at `final_tasks/model_assets/clip-vit-base-patch32/` and `final_tasks/model_assets/roberta-base/`.
+- **Table 7 replication**: set `EEG_TABLE7_DATA` to the full low-speed [OpenNeuro dataset](https://openneuro.org/datasets/ds005589/versions/1.0.3) (400 EEG arrays and their labels), and `EEG_TABLE7_CODE` to the [authors' technical_validate folder](https://github.com/xuesn/EEGDataset/tree/b8d85cfd22d8922273de4c094b9829aa1252ed8f/technical_validate). The notebook trains with the original dataset loader, model and train function and reports the paper's maximum-over-epochs score separately from the course test score.
 
-- `baseline.py`, `train_baseline.py`: FC baseline, validation selection and selected test evaluation.
-- `spatial_temporal/`: temporal CNN, electrode attention and three validation configurations.
-- `temporal_resolution/`: paired 10/50-token validation experiment.
-
-## Inputs
-
-Supply preprocessed arrays in `cache/`, or set `EEG_DATA_DIR` to their directory:
-
-- `{train,validation,test}_x.npy`: float32 `[N,61000]`, flattened in time/channel order.
-- `{train,validation,test}_y.npy`: int64 `[N]`, class IDs 0–19.
-- `{train,validation,test}_subjects.npy`: int64 `[N]`, original subject IDs.
-
-Subjects: 02, 03, 05, 09, 14, 15, 17, 19, 20, 23, 24, 28, 29; MSS lowSpeed.
-Sessions 01–03 train, 04 validation, 05 test. Inputs must use training-only feature
-centering, clipping at ±500 microvolts, and standardization of the clipped values;
-apply the same statistics to validation/test. Data download/preparation are outside
-this repository. CNN experiments require only train/validation arrays.
-
-`spatial_temporal/metadata/electrodes.csv` is required model input: the 122-channel
-shared cap layout in array order, not participant-specific locations. It matches
-259 available headers; subject 03/session 03/run 01 uses an inferred matching template.
-
-## Run
-
-Requires Python 3.11+, NumPy and CUDA-enabled PyTorch (reported: 2.11.0+cu128).
-From the repository root, with roughly 8 GB free VRAM:
-
-```bash
-python train_baseline.py
-python spatial_temporal/train_preliminary.py
-python temporal_resolution/run_test.py
-```
-
-Each entry point saves histories, checkpoints, per-subject accuracy and confusion
-matrices under its ignored `runs/` folder. Existing runs are not overwritten.
-Only the validation-selected FC is tested; CNN and temporal pilots use validation only.
-
-Baseline reference: [Xue et al., MSS](https://doi.org/10.1038/s41597-025-04843-x).
-The course FC adapts the paper to the session split above, logits-based cross-entropy,
-minibatch training and train-only normalization. The final notebook also includes
-the separate paper-code replication, retrieval, and augmentation experiments.
+[Course data release](https://huggingface.co/datasets/nayeshag/11785-gp-eeg/tree/6d069c3d5dfb0b03979ca66c9d4975a0fce7b0c1) · [Dataset paper](https://doi.org/10.1038/s41597-025-04843-x)

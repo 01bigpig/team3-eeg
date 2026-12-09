@@ -1,2 +1,7 @@
-numpy==2.4.6
 torch==2.11.0
+numpy==2.4.6
+transformers==5.10.2
+pillow==12.2.0
+bert-score==0.3.13
+notebook
+ipykernel
