@@ -1,14 +1,6 @@
-# Team 3 — EEG classification and description retrieval
+# Team 3 — EEG classification
 
-Hanlei Wu · 11-685 guided project.
-
-## Final report experiments
-
-Open [final_project.ipynb](final_project.ipynb) from the root of a fresh checkout with a CUDA-enabled Python 3.12 kernel. Install the GPU build of PyTorch 2.11 for your hardware, then run `python -m pip install -r requirements-final.txt` in that environment. Use the notebook cells in order. The training loops for the course FC, multiscale CNN, linear decoder, EEG-to-text models and diffusion experiments run in the notebook. Its final cell independently displays the original archived metrics.
-
-The notebook was assembled from the modules used for the reported experiments. It gives the paper reproduction its own section and credits the authors' implementation. The course split, preprocessing, paired seeds, checkpoint rules and test selection follow the original runs. Use the repository-local `cache/` for the complete final pipeline. Reproducing from a clean checkout downloads the EEG subset, image/text assets and pretrained weights. Generated arrays, weights and report PDFs stay outside git.
-
-## Midterm classification experiments
+Hanlei Wu. Core model, training and evaluation code only.
 
 - `baseline.py`, `train_baseline.py`: FC baseline, validation selection and selected test evaluation.
 - `spatial_temporal/`: temporal CNN, electrode attention and three validation configurations.
@@ -49,5 +41,5 @@ Only the validation-selected FC is tested; CNN and temporal pilots use validatio
 
 Baseline reference: [Xue et al., MSS](https://doi.org/10.1038/s41597-025-04843-x).
 The course FC adapts the paper to the session split above, logits-based cross-entropy,
-minibatch training and train-only normalization. The final notebook also includes
-the separate paper-code replication, retrieval, and augmentation experiments.
+minibatch training and train-only normalization. Separate paper-code replication,
+reports, recorded results, notebooks and data tooling are not included here.
