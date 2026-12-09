@@ -1,0 +1,268 @@
+{
+  "subjects": 32,
+  "cells": 100,
+  "mean_all_percent": 10.81,
+  "mean_course13_percent": 10.76923076923077,
+  "rows": [
+    {
+      "subject": 1,
+      "sessions": [
+        8.0,
+        9.0
+      ]
+    },
+    {
+      "subject": 2,
+      "sessions": [
+        10.0,
+        8.0,
+        9.0,
+        9.0,
+        16.0
+      ]
+    },
+    {
+      "subject": 3,
+      "sessions": [
+        10.0,
+        7.0,
+        11.0,
+        11.0,
+        10.0
+      ]
+    },
+    {
+      "subject": 4,
+      "sessions": [
+        14.0,
+        11.0
+      ]
+    },
+    {
+      "subject": 5,
+      "sessions": [
+        8.0,
+        12.0,
+        13.0,
+        17.0,
+        14.0
+      ]
+    },
+    {
+      "subject": 6,
+      "sessions": [
+        9.0,
+        13.0
+      ]
+    },
+    {
+      "subject": 7,
+      "sessions": [
+        11.0
+      ]
+    },
+    {
+      "subject": 8,
+      "sessions": [
+        6.0,
+        11.0
+      ]
+    },
+    {
+      "subject": 9,
+      "sessions": [
+        14.0,
+        8.0,
+        8.0,
+        13.0,
+        10.0
+      ]
+    },
+    {
+      "subject": 10,
+      "sessions": [
+        8.0
+      ]
+    },
+    {
+      "subject": 11,
+      "sessions": [
+        12.0,
+        14.0,
+        12.0
+      ]
+    },
+    {
+      "subject": 12,
+      "sessions": [
+        11.0
+      ]
+    },
+    {
+      "subject": 13,
+      "sessions": [
+        14.0
+      ]
+    },
+    {
+      "subject": 14,
+      "sessions": [
+        10.0,
+        6.0,
+        10.0,
+        10.0,
+        14.0
+      ]
+    },
+    {
+      "subject": 15,
+      "sessions": [
+        11.0,
+        12.0,
+        9.0,
+        7.0,
+        10.0
+      ]
+    },
+    {
+      "subject": 16,
+      "sessions": [
+        10.0
+      ]
+    },
+    {
+      "subject": 17,
+      "sessions": [
+        10.0,
+        12.0,
+        10.0,
+        12.0,
+        9.0
+      ]
+    },
+    {
+      "subject": 18,
+      "sessions": [
+        13.0,
+        10.0,
+        7.0
+      ]
+    },
+    {
+      "subject": 19,
+      "sessions": [
+        13.0,
+        10.0,
+        10.0,
+        9.0,
+        11.0
+      ]
+    },
+    {
+      "subject": 20,
+      "sessions": [
+        12.0,
+        9.0,
+        17.0,
+        13.0,
+        12.0
+      ]
+    },
+    {
+      "subject": 21,
+      "sessions": [
+        12.0,
+        13.0,
+        12.0
+      ]
+    },
+    {
+      "subject": 22,
+      "sessions": [
+        17.0,
+        10.0,
+        10.0
+      ]
+    },
+    {
+      "subject": 23,
+      "sessions": [
+        11.0,
+        7.0,
+        11.0,
+        11.0,
+        15.0
+      ]
+    },
+    {
+      "subject": 24,
+      "sessions": [
+        8.0,
+        10.0,
+        8.0,
+        10.0,
+        9.0
+      ]
+    },
+    {
+      "subject": 25,
+      "sessions": [
+        11.0
+      ]
+    },
+    {
+      "subject": 26,
+      "sessions": [
+        7.0,
+        10.0,
+        14.0,
+        11.0,
+        11.0
+      ]
+    },
+    {
+      "subject": 27,
+      "sessions": [
+        10.0
+      ]
+    },
+    {
+      "subject": 28,
+      "sessions": [
+        14.0,
+        13.0,
+        9.0,
+        12.0,
+        10.0
+      ]
+    },
+    {
+      "subject": 29,
+      "sessions": [
+        8.0,
+        9.0,
+        13.0,
+        16.0,
+        10.0
+      ]
+    },
+    {
+      "subject": 30,
+      "sessions": [
+        10.0
+      ]
+    },
+    {
+      "subject": 31,
+      "sessions": [
+        10.0
+      ]
+    },
+    {
+      "subject": 32,
+      "sessions": [
+        10.0
+      ]
+    }
+  ]
+}

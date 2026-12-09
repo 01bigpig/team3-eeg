@@ -1,0 +1,9 @@
+-r requirements.txt
+transformers==5.10.2
+huggingface-hub==1.18.0
+pillow==12.2.0
+requests==2.34.2
+bert-score==0.3.13
+matplotlib
+notebook
+ipykernel
